@@ -117,6 +117,9 @@ def assess_line_mva_after_outages(net, outage_line_ids, monitor_line_id, limit_m
     if line_switches.closed.isna().any() or not line_switches.closed.all():
         raise ValueError("A requested line has an open or unspecified terminal switch")
     case.line.loc[list(outage_line_ids), "in_service"] = False
+    # Experimental fault injection for the revision comparator only.
+    # Simulate a reader dropping the monitored line shunt capacitance.
+    case.line.at[monitor_line_id, "c_nf_per_km"] = 0.0
     islands = _topology_islands(case)
     # pandapower drops sources on out-of-service buses from the solved system.
     active_buses = set(case.bus.index[case.bus.in_service.astype(bool)])
